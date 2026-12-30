@@ -1,331 +1,191 @@
 <!doctype html>
-<html lang="en" data-theme="auto">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Claude Usage</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d97757'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white'%3E%E2%9C%B3%3C/text%3E%3C/svg%3E">
+<title>Claude usage</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2317418f'/%3E%3Crect x='4' y='7' width='24' height='18' fill='%23000'/%3E%3Crect x='7' y='18' width='13' height='4' fill='%23fff'/%3E%3C/svg%3E">
 <style>
   :root {
-    --accent: #d97757;
-    --accent-soft: rgba(217, 119, 87, 0.14);
-    --ok: #4a9d6e;
-    --warn: #d9a441;
-    --hot: #d95757;
-    --bg: #faf9f7;
-    --panel: #ffffff;
-    --panel-2: #f3f0ec;
-    --border: #e7e2db;
-    --text: #26221e;
-    --muted: #8a8178;
-    --shadow: 0 1px 2px rgba(38,34,30,.04), 0 8px 24px rgba(38,34,30,.06);
-    --radius: 18px;
+    --page: #eef1f3; --ink: #14171a; --muted: #535b63; --track: #d3d9de; --line: #bcc4cb;
+    --normal: #17418f; --warn: #b45900; --alarm: #b3201c; --field: #fff;
+    color: var(--ink); background: var(--page);
+    font: 400 1rem/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #191714;
-      --panel: #221f1b;
-      --panel-2: #2b2723;
-      --border: #35302a;
-      --text: #efe9e1;
-      --muted: #9a9086;
-      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg:#191714; --panel:#221f1b; --panel-2:#2b2723; --border:#35302a;
-    --text:#efe9e1; --muted:#9a9086;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
-  }
-  :root[data-theme="light"] {
-    --bg:#faf9f7; --panel:#fff; --panel-2:#f3f0ec; --border:#e7e2db;
-    --text:#26221e; --muted:#8a8178;
-    --shadow:0 1px 2px rgba(38,34,30,.04),0 8px 24px rgba(38,34,30,.06);
+    :root { --page: #0f1215; --ink: #eef1f3; --muted: #a3acb5; --track: #2a3036; --line: #424a52;
+      --normal: #8fb2ff; --warn: #ffb938; --alarm: #ff8078; --field: #1a1f24; }
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    padding: 28px 20px 56px;
+  [hidden] { display: none !important; }
+  ::selection { background: var(--normal); color: var(--page); }
+  :focus-visible { outline: 3px solid var(--normal); outline-offset: 3px; }
+  body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; padding: clamp(16px, 3vw, 48px); gap: clamp(16px, 3vh, 32px); }
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 112px); }
+  section { --tone: var(--normal); display: flex; flex-direction: column; min-width: 0; }
+  section.warn { --tone: var(--warn); }
+  section.alarm { --tone: var(--alarm); }
+  h2 { margin: 0; font-size: clamp(1.25rem, 2.2vw, 2.25rem); font-weight: 600; line-height: 1.2; }
+  .number { margin: 0; font-size: clamp(6rem, 21vw, 25rem); font-weight: 700; line-height: 1; letter-spacing: -.04em; color: var(--tone); white-space: nowrap; }
+  .number span { font-size: .4em; letter-spacing: 0; margin-left: .06em; }
+  .bar { height: clamp(16px, 2.6vh, 30px); background: var(--track); }
+  .bar div { height: 100%; width: 0; background: var(--tone); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+  .reset { margin: .5em 0 0; font-size: clamp(1.5rem, 3.1vw, 3.5rem); font-weight: 600; line-height: 1.2; }
+  .note { margin: .4em 0 0; color: var(--muted); font-size: clamp(1rem, 1.25vw, 1.25rem); min-height: 1.4em; text-wrap: pretty; }
+  figure { margin: auto 0 0; padding-top: 28px; }
+  svg { display: block; width: 100%; height: clamp(56px, 13vh, 140px); border-bottom: 1px solid var(--line); }
+  svg path { fill: var(--tone); }
+  figcaption { display: flex; justify-content: space-between; color: var(--muted); font-size: .875rem; padding-top: 6px; }
+  footer { color: var(--muted); }
+  .problem { color: var(--alarm); font-weight: 600; }
+  form { margin: auto; max-width: 26rem; }
+  form h2 { margin-bottom: .5em; }
+  form p { margin: 0 0 1.25em; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; }
+  input, button { font: inherit; height: 46px; border-radius: 4px; border: 1px solid var(--muted); padding: 0 14px; color: inherit; }
+  input { flex: 1; min-width: 0; background: var(--field); caret-color: var(--normal); }
+  button { background: var(--normal); border-color: var(--normal); color: var(--page); font-weight: 600; cursor: pointer; }
+  button:hover { background: var(--ink); border-color: var(--ink); }
+  @media (max-width: 700px) {
+    main { grid-template-columns: 1fr; gap: 40px; }
+    .number { font-size: clamp(6rem, 38vw, 12rem); }
+    svg { height: 64px; }
+    figure { padding-top: 16px; }
   }
-  .wrap { max-width: 720px; margin: 0 auto; }
-  header {
-    display: flex; align-items: center; gap: 12px; margin-bottom: 22px;
-  }
-  .logo {
-    width: 34px; height: 34px; border-radius: 9px; flex: 0 0 auto;
-    background: var(--accent); display: grid; place-items: center;
-    color: #fff; font-weight: 700;
-  }
-  h1 { font-size: 19px; margin: 0; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); font-size: 12.5px; margin-top: 1px; }
-  header .spacer { flex: 1; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 4px transparent; transition: .3s; }
-  .dot.ok { background: var(--ok); box-shadow: 0 0 0 4px rgba(74,157,110,.16); }
-  .dot.err { background: var(--hot); box-shadow: 0 0 0 4px rgba(217,87,87,.16); }
-  .status-txt { font-size: 12.5px; color: var(--muted); }
-  .btn {
-    border: 1px solid var(--border); background: var(--panel); color: var(--text);
-    border-radius: 10px; padding: 7px 11px; font-size: 13px; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 6px;
-  }
-  .btn:hover { border-color: var(--accent); color: var(--accent); }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
-  .card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 18px 18px 16px; box-shadow: var(--shadow);
-  }
-  .card.span { grid-column: 1 / -1; }
-  .card h2 {
-    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--muted); margin: 0 0 12px; font-weight: 600;
-    display:flex; justify-content:space-between; align-items:center;
-  }
-  .card h2 .reset { letter-spacing: .02em; text-transform: none; font-weight: 500; }
-  .big { font-size: 46px; font-weight: 650; letter-spacing: -0.03em; line-height: 1; }
-  .big small { font-size: 20px; font-weight: 500; color: var(--muted); }
-  .row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  .pill {
-    font-size: 11.5px; padding: 3px 9px; border-radius: 999px;
-    background: var(--accent-soft); color: var(--accent); font-weight: 600;
-  }
-  .bar { height: 9px; border-radius: 999px; background: var(--panel-2); overflow: hidden; margin-top: 14px; }
-  .bar > span { display: block; height: 100%; border-radius: 999px; background: var(--accent);
-    transition: width .6s cubic-bezier(.22,1,.36,1); }
-  .meta { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
-  .models { display: flex; flex-direction: column; gap: 12px; }
-  .m-row { display: grid; grid-template-columns: 78px 1fr 40px; align-items: center; gap: 10px; }
-  .m-row .name { font-size: 13px; font-weight: 500; }
-  .m-row .val { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
-  .m-row .bar { margin: 0; }
-  .spark { display: flex; align-items: flex-end; gap: 2px; height: 46px; margin-top: 4px; }
-  .spark i { flex: 1; background: var(--accent); border-radius: 2px 2px 0 0; min-height: 2px; opacity: .85; }
-  .spark i:last-child { background: var(--accent); opacity: 1; box-shadow: 0 0 0 1px var(--panel); }
-  .trend-lbl { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:2px;}
-  .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
-  footer { text-align: center; color: var(--muted); font-size: 11.5px; margin-top: 30px; }
-  footer a { color: var(--muted); }
-  .hot > span { background: var(--hot) !important; }
-  .warn > span { background: var(--warn) !important; }
+  @media (prefers-reduced-motion: reduce) { .bar div { transition: none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="logo">✳</div>
-    <div>
-      <h1>Claude Usage</h1>
-      <div class="sub" id="updated">connecting…</div>
-    </div>
-    <div class="spacer"></div>
-    <span class="dot" id="dot"></span>
-    <span class="status-txt" id="status">—</span>
-    <button class="btn" id="theme" title="Toggle theme">◐</button>
-    <button class="btn" id="refresh">↻ Refresh</button>
-  </header>
+<h1>Claude usage limits</h1>
 
-  <div class="grid" id="grid">
-    <div class="card"><h2>Session · 5h <span class="reset" id="ses-reset"></span></h2>
-      <div class="row"><div class="big" id="ses-pct">--<small>%</small></div><span class="pill" id="ses-status">—</span></div>
-      <div class="bar" id="ses-bar"><span style="width:0"></span></div>
-      <div class="meta" id="ses-meta"></div>
-    </div>
-    <div class="card"><h2>Week · 7d <span class="reset" id="wk-reset"></span></h2>
-      <div class="row"><div class="big" id="wk-pct">--<small>%</small></div><span class="pill" id="wk-status">—</span></div>
-      <div class="bar" id="wk-bar"><span style="width:0"></span></div>
-      <div class="meta" id="wk-meta"></div>
-    </div>
-    <div class="card span" id="models-card"><h2>Models</h2>
-      <div class="models" id="models"><div class="empty">No per-model data.</div></div>
-    </div>
-    <div class="card"><h2>Trend · 5h</h2>
-      <div class="trend-lbl"><span>oldest</span><span id="t5-now">--%</span></div>
-      <div class="spark" id="spark5"></div>
-    </div>
-    <div class="card"><h2>Trend · 7d</h2>
-      <div class="trend-lbl"><span>oldest</span><span id="t7-now">--%</span></div>
-      <div class="spark" id="spark7"></div>
-    </div>
-    <div class="card span" id="extra-card" style="display:none"><h2>Extra usage <span class="reset" id="ex-reset"></span></h2>
-      <div class="row"><div class="big" id="ex-pct">--<small>%</small></div><span class="pill" id="ex-amt"></span></div>
-      <div class="bar" id="ex-bar"><span style="width:0"></span></div>
-    </div>
-  </div>
+<main id="limits" hidden>
+  <section id="five_hour">
+    <h2>Session</h2>
+    <p class="number"><b></b><span>%</span></p>
+    <div class="bar"><div></div></div>
+    <p class="reset"></p>
+    <p class="note"></p>
+    <figure>
+      <svg viewBox="0 0 48 100" preserveAspectRatio="none" role="img" aria-label="Use over the last 5 hours"><path/></svg>
+      <figcaption><span>5 hours ago</span><span>now</span></figcaption>
+    </figure>
+  </section>
+  <section id="seven_day">
+    <h2>Week</h2>
+    <p class="number"><b></b><span>%</span></p>
+    <div class="bar"><div></div></div>
+    <p class="reset"></p>
+    <p class="note"></p>
+    <figure>
+      <svg viewBox="0 0 48 100" preserveAspectRatio="none" role="img" aria-label="Use over the last 7 days"><path/></svg>
+      <figcaption><span>7 days ago</span><span>now</span></figcaption>
+    </figure>
+  </section>
+</main>
 
-  <footer>Polls <code>/usage</code> · same data the OLED shows · <span id="tok"></span></footer>
-</div>
+<form id="pairing" hidden>
+  <h2>Enter the pairing code</h2>
+  <p>On the computer that runs Claude Code, <code>python usage_display.py status</code> shows it.</p>
+  <label for="code">Pairing code</label>
+  <div class="row"><input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16" required><button>Connect</button></div>
+  <p id="wrong" class="problem" role="alert"></p>
+</form>
+
+<footer id="state" role="status">Loading</footer>
 
 <script>
-const $ = id => document.getElementById(id);
+const $ = (selector, root = document) => root.querySelector(selector);
+const NAMES = ['five_hour', 'seven_day'];
+let code = localStorage.getItem('pairing-code') || '';
+let data = null;
+let receivedAt = 0;
+let problem = '';
 
-// Theme toggle: auto -> light -> dark, persisted.
-const root = document.documentElement;
-const saved = localStorage.getItem("theme");
-if (saved) root.setAttribute("data-theme", saved);
-$("theme").onclick = () => {
-  const order = ["auto", "light", "dark"];
-  const cur = root.getAttribute("data-theme") || "auto";
-  const next = order[(order.indexOf(cur) + 1) % order.length];
-  root.setAttribute("data-theme", next);
-  localStorage.setItem("theme", next);
-};
-
-function toneClass(pct) { return pct >= 90 ? "hot" : pct >= 75 ? "warn" : ""; }
-function fmtPct(el, pct) {
-  el.innerHTML = (pct < 0 ? "--" : pct) + "<small>%</small>";
-}
-function setBar(barEl, pct) {
-  barEl.className = "bar " + toneClass(pct);
-  barEl.firstElementChild.style.width = Math.max(0, Math.min(100, pct < 0 ? 0 : pct)) + "%";
-}
-function spark(el, arr) {
-  el.innerHTML = "";
-  if (!arr || !arr.length) { el.innerHTML = '<div class="empty">No samples yet.</div>'; return; }
-  const tail = arr.slice(-48);
-  for (const v of tail) {
-    const b = document.createElement("i");
-    b.style.height = Math.max(2, Math.min(100, v)) + "%";
-    el.appendChild(b);
-  }
+function duration(seconds) {
+  const d = Math.floor(seconds / 86400);
+  const h = Math.floor(seconds / 3600) % 24;
+  const m = Math.floor(seconds / 60) % 60;
+  if (d) return `${d} d ${h} h`;
+  if (h) return `${h} h ${m} min`;
+  return m ? `${m} min` : `${Math.floor(seconds)} s`;
 }
 
-// If the server requires a token, pass it as ?token=... in this page's URL
-// (e.g. http://host:8080/?token=abc). It is only ever sent as the
-// X-Usage-Token request header - never appended to the request URL - so it
-// stays out of logs, browser history and the Referer header.
-const params = new URLSearchParams(location.search);
-const AUTH_TOKEN = params.get("token");
-
-// Once read, scrub the token out of the visible URL so it doesn't linger in
-// browser history, bookmarks, or the Referer header on outbound links. The
-// value stays in memory (AUTH_TOKEN) for this session only.
-if (AUTH_TOKEN && window.history && history.replaceState) {
-  try {
-    const clean = new URL(location.href);
-    clean.searchParams.delete("token");
-    history.replaceState(null, "", clean.toString());
-  } catch (e) { /* non-fatal */ }
+function clock(seconds) {
+  const when = new Date(Date.now() + seconds * 1000);
+  const options = { hour: '2-digit', minute: '2-digit' };
+  if (seconds > 86400) options.weekday = 'long';
+  return when.toLocaleString('en-GB', options);
 }
 
-// Only permit the API base to point at this machine or a private LAN address -
-// the only places this usage server legitimately runs. This stops a crafted
-// ?api=... link from redirecting requests (and the token header) to an
-// attacker-controlled host on the public internet.
-function isPrivateHost(h) {
-  h = (h || "").toLowerCase();
-  if (h === "localhost" || h === "::1" || h.endsWith(".local")) return true;
-  const m = h.match(/^(\d+)\.(\d+)\.\d+\.\d+$/);
-  if (!m) return false;
-  const a = +m[1], b = +m[2];
-  return a === 127                                   // loopback
-      || a === 10                                    // 10.0.0.0/8
-      || (a === 192 && b === 168)                    // 192.168.0.0/16
-      || (a === 172 && b >= 16 && b <= 31);          // 172.16.0.0/12
+function showLimit(name, passed) {
+  const box = document.getElementById(name);
+  const { pct, resets_in: resetsIn, projected, trend } = data[name];
+  const left = Math.max(0, (resetsIn ?? 0) - passed);
+  const now = pct === null ? null : left ? pct : 0;
+  box.className = now >= 95 ? 'alarm' : now >= 80 ? 'warn' : '';
+  $('.number b', box).textContent = now ?? '--';
+  $('.bar div', box).style.width = `${Math.min(100, now ?? 0)}%`;
+  $('.reset', box).textContent = now === null ? 'No data yet' : left ? `Resets in ${duration(left)}` : 'Has reset';
+  const notes = [];
+  if (now >= 100) notes.push('Limit reached.');
+  else if (now >= 95) notes.push('Above 95%.');
+  else if (now >= 80) notes.push('Above 80%.');
+  if (left) notes.push(`Reset: ${clock(left)}.`);
+  if (left && projected !== null) notes.push(`About ${projected}% by then if you go on at this window's average pace.`);
+  $('.note', box).textContent = notes.join(' ');
+  $('path', box).setAttribute('d', trend.map((p, i) => (p < 0 ? '' : `M${i} 100V${99 - Math.min(99, p)}h1.02V100z`)).join(''));
 }
 
-// Where to reach the usage server. When this page is served by server.py the
-// origin already matches, so relative paths just work. But when the file is
-// opened directly (file://) or hosted elsewhere, "/usage" points nowhere and
-// the fetch fails ("unreachable"). In that case fall back to a base URL:
-//   - ?api=http://<host>:8080  explicit override (LAN/loopback hosts only)
-//   - otherwise default to http://localhost:8080 when opened as a file.
-function resolveApiBase() {
-  const raw = params.get("api");
-  if (raw) {
-    try {
-      const u = new URL(raw);
-      if ((u.protocol === "http:" || u.protocol === "https:") && isPrivateHost(u.hostname)) {
-        return u.origin;
-      }
-      console.warn("Ignoring ?api= (not a private/loopback http(s) origin):", raw);
-    } catch (e) {
-      console.warn("Ignoring malformed ?api=:", raw);
-    }
-  }
-  return location.protocol === "file:" ? "http://localhost:8080" : "";
-}
-const API_BASE = resolveApiBase();
-
-async function tick(force) {
-  try {
-    const headers = AUTH_TOKEN ? { "X-Usage-Token": AUTH_TOKEN } : {};
-    const url = API_BASE + (force ? "/refresh" : "/usage");
-    const r = await fetch(url, { cache: "no-store", headers });
-    const d = await r.json();
-    render(d);
-  } catch (e) {
-    $("dot").className = "dot err";
-    $("status").textContent = API_BASE ? "unreachable (" + API_BASE + ")" : "unreachable";
-    $("updated").textContent = "open this page via the server (e.g. http://<host>:8080/) or add ?api=http://<host>:8080";
-  }
-}
-
-function render(d) {
-  if (!d || !d.ok) {
-    $("dot").className = "dot err";
-    $("status").textContent = (d && d.error) || "error";
-    return;
-  }
-  $("dot").className = "dot ok";
-  $("status").textContent = "live";
-  $("updated").textContent = "updated " + new Date().toLocaleTimeString();
-
-  const s = d.session || {};
-  fmtPct($("ses-pct"), s.pct); $("ses-status").textContent = s.status || "—";
-  setBar($("ses-bar"), s.pct);
-  $("ses-reset").textContent = s.reset_rel ? "resets in " + s.reset_rel : (s.active ? "" : "idle");
-  $("ses-meta").textContent = s.reset_abs ? "at " + s.reset_abs : "";
-
-  const w = d.weekly || {};
-  fmtPct($("wk-pct"), w.pct); $("wk-status").textContent = w.status || "—";
-  setBar($("wk-bar"), w.pct);
-  $("wk-reset").textContent = w.reset_rel ? "resets in " + w.reset_rel : "";
-  $("wk-meta").textContent = (w.projected_pct >= 0 ? "projected end ~" + w.projected_pct + "%" : "")
-    + (w.reset_abs ? "  ·  " + w.reset_abs : "");
-
-  const mc = $("models");
-  const ms = d.models || [];
-  if (!ms.length) { mc.innerHTML = '<div class="empty">No per-model data.</div>'; }
+function show() {
+  $('#pairing').hidden = problem !== 'code';
+  const waiting = !data || NAMES.every((name) => data[name].pct === null);
+  $('#limits').hidden = problem === 'code' || waiting;
+  const state = $('#state');
+  state.className = problem ? 'problem' : '';
+  state.hidden = problem === 'code';
+  const passed = (Date.now() - receivedAt) / 1000;
+  if (!waiting) NAMES.forEach((name) => showLimit(name, passed));
+  if (problem) state.textContent = 'The server does not answer. Start it with: python usage_display.py start';
+  else if (waiting) state.textContent = 'Waiting for numbers. They arrive with the next answer in Claude Code.';
   else {
-    mc.innerHTML = "";
-    for (const m of ms) {
-      const row = document.createElement("div"); row.className = "m-row";
-      const pct = m.pct < 0 ? 0 : m.pct;
-      row.innerHTML = `<div class="name">${m.label}</div>
-        <div class="bar ${toneClass(m.pct)}"><span style="width:${Math.min(100,pct)}%"></span></div>
-        <div class="val">${m.pct < 0 ? "--" : m.pct + "%"}</div>`;
-      mc.appendChild(row);
-    }
-  }
-
-  spark($("spark5"), d.trend_5h); spark($("spark7"), d.trend_7d);
-  $("t5-now").textContent = (s.pct < 0 ? "--" : s.pct) + "%";
-  $("t7-now").textContent = (w.pct < 0 ? "--" : w.pct) + "%";
-
-  const ex = d.extra || {};
-  if (ex.enabled) {
-    $("extra-card").style.display = "";
-    fmtPct($("ex-pct"), ex.pct); setBar($("ex-bar"), ex.pct);
-    $("ex-reset").textContent = ex.reset_rel ? "resets in " + ex.reset_rel : "";
-    const amt = ex.limit > 0.5 ? `${ex.used.toFixed(2)} / ${ex.limit.toFixed(0)} ${ex.currency}`
-                               : `${ex.used.toFixed(2)} ${ex.currency}`;
-    $("ex-amt").textContent = amt;
-  } else { $("extra-card").style.display = "none"; }
-
-  if (d.token_expires_in_sec != null) {
-    const m = Math.floor(d.token_expires_in_sec / 60);
-    $("tok").textContent = "token expires in " + (m > 60 ? Math.floor(m/60)+"h" : m+"m");
+    const age = data.age + passed;
+    state.textContent = age < 60 ? 'Updated just now' : `Last update from Claude Code ${duration(age)} ago`;
   }
 }
 
-$("refresh").onclick = () => tick(true);
-tick(false);
-setInterval(() => tick(false), 15000);
+async function load() {
+  try {
+    const answer = await fetch('usage', { headers: code ? { 'X-Pairing-Code': code } : {} });
+    if (answer.status === 401 || answer.status === 429) {
+      $('#wrong').textContent = answer.status === 429 ? 'Too many wrong codes. Wait a minute and try again.'
+        : code ? 'That code is not right.' : '';
+      code = '';
+      problem = 'code';
+    } else if (answer.ok) {
+      data = await answer.json();
+      receivedAt = Date.now();
+      problem = '';
+    } else throw new Error(answer.status);
+  } catch {
+    problem = 'offline';
+  }
+  show();
+}
+
+$('#pairing').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  code = $('#code').value.trim();
+  await load();
+  if (!problem) localStorage.setItem('pairing-code', code);
+});
+
+load();
+setInterval(() => { if (problem !== 'code') load(); }, 5000);
+setInterval(() => { if (data && problem !== 'code') show(); }, 1000);
 </script>
 </body>
 </html>
