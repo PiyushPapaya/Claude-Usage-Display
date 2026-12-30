@@ -1,0 +1,39 @@
+Claude Usage Display includes work by others:
+
+Pixel font (claude_usage_display/font.h, and compiled into site/firmware.js)
+  Taken from glcdfont.c of the Adafruit GFX Library, https://github.com/adafruit/Adafruit-GFX-Library
+
+  BSD 2-Clause License
+
+  Copyright (c) 2012 Adafruit Industries.  All rights reserved.  SPDX-License-Identifier: BSD-2-Clause
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+
+  - Redistributions of source code must retain the above copyright notice,
+    this list of conditions and the following disclaimer.
+  - Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+  POSSIBILITY OF SUCH DAMAGE.
+
+Font of the website (site/archivo.woff2)
+  Archivo, Copyright 2020 The Archivo Project Authors, SIL Open Font License 1.1, see site/archivo-LICENSE.txt
+
+The firmware that the website installs also contains these libraries:
+  U8g2, BSD 2-Clause, https://github.com/olikraus/u8g2
+  ArduinoJson, MIT, https://github.com/bblanchon/ArduinoJson
+  WiFiManager, MIT, https://github.com/tzapu/WiFiManager
+  ESP8266 core for Arduino, LGPL 2.1, https://github.com/esp8266/Arduino
+  Arduino core for the ESP32, LGPL 2.1, https://github.com/espressif/arduino-esp32

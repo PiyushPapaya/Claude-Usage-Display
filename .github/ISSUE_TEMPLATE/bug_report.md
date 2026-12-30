@@ -1,31 +1,16 @@
 ---
 name: Bug report
-about: Something isn't working with the server or the display
-title: "[bug] "
+about: Something does not work
 labels: bug
 ---
 
-**What happened**
-A clear description of the problem.
+**What happened, and what did you expect?**
 
-**Expected**
-What you expected instead.
+**Where**: computer part, display, browser page or website
 
-**Which part**
-- [ ] Server (`server.py`)
-- [ ] Firmware / display (`claude_usage_display`)
-- [ ] Dashboard (web `/`)
+**Your setup**
+- Operating system and Python version:
+- Claude Code version:
+- Board and display, for example NodeMCU with SH1106:
 
-**Environment**
-- OS (for the server):
-- Python version (`python --version`):
-- Board / OLED (e.g. NodeMCU + SH1106):
-- Relevant config / env vars (do **not** paste your token or credentials):
-
-**Logs**
-Server: relevant lines from `server.log`. Display: anything on screen / serial.
-Check `/health` output too (it makes no API call).
-
-**Steps to reproduce**
-1.
-2.
+**Output of `python usage_display.py status`** (please remove the pairing code)

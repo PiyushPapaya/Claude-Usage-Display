@@ -1,48 +1,59 @@
-name: CI
+name: Tests
 
 on:
   push:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   server:
-    name: Server (lint + tests)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: $(command -v python3 || command -v python) -m unittest discover tests
+
+  checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          python-version: "3.12"
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt ruff
-      - name: Lint
-        run: ruff check server.py tests
-      - name: Tests
-        run: pytest -q
+          node-version: 24
+      - run: pipx run ruff==0.17.8 check .
+      - run: node --test tests/simulator.test.mjs
+      - run: node tools/check-links.mjs
 
   firmware:
-    name: Firmware (compile)
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [esp8266, esp32]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up arduino-cli
-        uses: arduino/setup-arduino-cli@v1
-      - name: Install ESP8266 core + libraries
+      - uses: actions/checkout@v7
+      - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: 1.5.1
+      - run: bash .github/setup-arduino.sh ${{ matrix.board }}
+      # One build covers SH1106 and SSD1306. The display is chosen during setup.
+      - run: bash tools/build-firmware.sh ${{ matrix.board }}
+      - uses: actions/setup-node@v7
+        if: matrix.board == 'esp32'
+        with:
+          node-version: 24
+      - name: The simulator shows what screen.cpp draws
+        if: matrix.board == 'esp32'
         run: |
-          arduino-cli config init
-          arduino-cli config add board_manager.additional_urls \
-            https://arduino.esp8266.com/stable/package_esp8266com_index.json
-          arduino-cli core update-index
-          arduino-cli core install esp8266:esp8266
-          arduino-cli lib install ArduinoJson U8g2
-      - name: Provide a dummy secrets.h
-        run: |
-          cp claude_usage_display/secrets.h.example claude_usage_display/secrets.h
-      - name: Compile sketch
-        run: |
-          arduino-cli compile \
-            --fqbn esp8266:esp8266:nodemcuv2 \
-            claude_usage_display
+          node tests/frames.mjs > committed.txt
+          node tools/build-simulator.mjs
+          node tests/frames.mjs | diff committed.txt - || { echo "Run node tools/build-simulator.mjs and commit site/firmware.js"; exit 1; }

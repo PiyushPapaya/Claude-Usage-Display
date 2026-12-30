@@ -1,137 +1,192 @@
-# Claude Token OLED
+<p align="center"><img src="site/logo.svg" width="96" height="96" alt=""></p>
+<h1 align="center">Claude Usage Display</h1>
 
-Shows your Claude usage (session and weekly limits) on a small OLED on your desk, so you don't have to type `/usage` in the terminal. A Python server pulls the numbers from the same OAuth endpoint Claude Code uses internally, and an ESP8266 with a 128×64 display polls that server and renders it.
+<p align="center">
+  <b>A small display on your desk that shows how much of your Claude limits is used and when they reset.</b><br>
+  An ESP8266, a 128×64 OLED and four wires. It never touches your Claude login.
+</p>
 
-Two parts that work together:
+<p align="center">
+  <a href="https://github.com/PiyushPapaya/Claude-Usage-Display/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/PiyushPapaya/Claude-Usage-Display/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <img alt="ESP8266 and ESP32" src="https://img.shields.io/badge/board-ESP8266%20%7C%20ESP32-17418f">
+  <img alt="SH1106 and SSD1306" src="https://img.shields.io/badge/display-SH1106%20%7C%20SSD1306-17418f">
+  <img alt="Python 3.9 or newer, no packages" src="https://img.shields.io/badge/python-3.9%2B%2C%20no%20packages-1c7a43">
+</p>
 
-- `server.py` — Flask server on your machine. Reads your Claude OAuth token, queries `api.anthropic.com/api/oauth/usage`, and returns it as cleaned-up JSON.
-- `claude_usage_display/` — the Arduino sketch for the ESP8266. Fetches that JSON every 30 seconds and draws it.
+<p align="center">
+  <a href="https://piyushpapaya.github.io/Claude-Usage-Display/"><b>Try it in the browser</b></a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#what-it-shows">What it shows</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="#similar-projects">Comparison</a> ·
+  <a href="#questions">Questions</a>
+</p>
 
-You need both. The ESP never talks to Anthropic directly, only to your server on the LAN.
+![The display turns from the session page to the week and the trend, then the session passes 95 percent and the screen flashes](docs/demo.gif)
 
-## Running the server
+<sub>Made with the simulator and sample data. The simulator runs the display's own drawing code.</sub>
 
-Needs Python on your PATH and a logged-in `claude` (i.e. an existing `~/.claude/.credentials.json`).
+<!-- PHOTO: put a picture of the real device here, for example docs/device.jpg -->
 
-```
-pip install -r requirements.txt
-python server.py
-```
+Claude Code tells you about your limits when you type `/usage`. This puts the same two numbers where you can see them while you
+work, and warns you before you run into a limit. If you do not want to build anything, the numbers are also on a page in your browser.
 
-Then it's on `http://localhost:8080`. Open that in a browser for the **dashboard** — a live, theme-aware view of the same data the OLED shows (session/weekly bars, per-model breakdown, trend sparklines). Quick health check:
+## What it shows
 
-```
-curl http://localhost:8080/health
-```
+![Six screens: session, week, trend, above 95 percent, computer not found, quiet](docs/pages.gif)
 
-On Windows you can use `start.bat` instead — it launches the server headless via `pythonw` (no console window), writes a `server.pid`, and then opens a `claude` window too. `stop.bat` cleans both up. If you don't want the `claude` window, just run `python server.py` directly.
+- The session (5 hours) and the week (7 days), with a countdown to the reset.
+- `end ~75%`: where you land if you go on at this window's average pace. It appears after one hour of a session or one day of a week.
+- The course of the last 5 hours and the last 7 days.
+- A bright title from 80%. At 95% the screen flashes for ten seconds and stays on that page.
+- After 30 minutes without news from Claude Code, only a small dark line that wanders around to spare the OLED. It dims from 22:00 to 7:00.
+- How old the numbers are, or that the computer does not answer.
 
-### Endpoints
+The page in the browser:
 
-| Route | What |
-|-------|------|
-| `/` | Web dashboard (HTML). Falls back to a plain endpoint listing if `dashboard.html` is missing. |
-| `/usage` | The JSON the ESP consumes. Cached (3 min); this is what the display polls. |
-| `/refresh` | Forces a fresh fetch without skewing the trend history. |
-| `/health` | Status snapshot with no API call — cache age, token expiry, last error. |
-| `/raw` | The unfiltered response from Anthropic. **Disabled by default** (leaks account info); set `USAGE_EXPOSE_RAW=1` and call from localhost to enable. |
+![Dashboard with two large numbers: session 42 percent, week 84 percent](docs/dashboard.png)
 
-### Configuration
+## Quick start
 
-Everything below can be set as an environment variable — no need to edit `server.py`.
+You need Python 3.9 or newer and [Claude Code](https://claude.com/claude-code) in the terminal, with a Pro, Max or Ultra plan.
 
-| Variable | Default | What |
-|----------|---------|------|
-| `USAGE_HOST` | `0.0.0.0` | Bind address. `0.0.0.0` so the ESP on the LAN can reach it. |
-| `USAGE_PORT` | `8080` | Port. |
-| `DISPLAY_LOCALE` | `en` | Weekday labels for reset times. `en` (Mon/Tue…) or `de` (Mo/Di…). |
-| `WEEKDAY_LABELS` | — | Override the 7 weekday labels directly, Mon-first, comma-separated. |
-| `USAGE_CACHE_TTL` | `180` | Min seconds between upstream calls on success. |
-| `USAGE_CACHE_TTL_ERR` | `30` | Retry interval after an error. |
-| `USAGE_TREND_MAX` | `64` | Samples kept per trend sparkline. |
-| `CLAUDE_CREDENTIALS_PATH` | `~/.claude/.credentials.json` | Where to read the OAuth token. |
-| `USAGE_EXPOSE_RAW` | `0` | Set to `1` to enable the localhost-only `/raw` debug route. |
-| `USAGE_TOKEN` | — | Optional shared secret. When set, `/usage` and `/refresh` require it (localhost exempt) so only your ESP can read usage off the LAN. |
+**1. On the computer.** There is nothing to install with pip. On macOS and Linux write `python3`.
 
-If you set `USAGE_TOKEN`, put the same value in the ESP's `secrets.h`
-(`#define USAGE_TOKEN "..."`) and open the dashboard with it in the URL:
-`http://<host>:8080/?token=...`. Requests from the same machine are always
-allowed without it.
-
-### Token refresh
-
-The OAuth token expires regularly. When less than 30 minutes are left, the server briefly runs `claude -p hi` in the background — that triggers an internal token refresh and exits on its own. For this to work, `claude` has to be on the PATH. If it isn't, the server keeps running but will eventually show `401 - run claude` until you log in again manually.
-
-## Flashing the display
-
-Hardware: an ESP8266 (NodeMCU or similar) and a 128×64 I2C OLED. Both common controllers are supported — **SH1106** (default) and **SSD1306**; if the display shows shifted text or noise, it's the other one, so add `#define OLED_SSD1306` to your `secrets.h`. Wiring defaults to `SDA = D2`, `SCL = D1` (override with `OLED_SDA`/`OLED_SCL` in `secrets.h`).
-
-Arduino libraries:
-
-- ESP8266 core (via Boards Manager)
-- ArduinoJson
-- U8g2
-- WiFiManager (tzapu) — *optional*, only if you enable captive-portal setup
-
-Before compiling, create a `secrets.h` next to the `.ino` — copy the example and fill it in:
-
-```
-cp claude_usage_display/secrets.h.example claude_usage_display/secrets.h
+```bash
+git clone https://github.com/PiyushPapaya/Claude-Usage-Display.git
+cd Claude-Usage-Display
+python usage_display.py setup --autostart
 ```
 
-```cpp
-#define WIFI_SSID  "your-wifi"
-#define WIFI_PASS  "your-password"
-#define SERVER_URL "http://192.168.1.42:8080/usage"
+This sets a [status line](https://code.claude.com/docs/en/statusline) in Claude Code, starts a small server and prints a pairing code.
+A status line you already have is kept and still shown. Without `--autostart` you start the server yourself. Keep the folder where it is.
+If Windows asks about the network, allow access, or the display cannot reach the computer.
+
+After the next answer in Claude Code the numbers are at <http://localhost:8377>.
+
+**2. Wire it up.**
+
+![Wiring: GND to GND, VCC to 3V3, SCL to D1, SDA to D2](site/wiring.svg)
+
+| Part | Price | On an ESP32 instead |
+| --- | --- | --- |
+| [NodeMCU v3 with ESP8266](https://www.berrybase.de/search?search=nodemcu+esp8266) | €3.90 | any board with the classic ESP32 |
+| [1.3 inch OLED, 128×64, I2C](https://www.berrybase.de/search?search=oled+1.3) | €6.90 | SDA to GPIO 21, SCL to GPIO 22 |
+| 4 jumper wires, a USB data cable | | |
+
+<sub>Prices at BerryBase on 30 December 2026, without shipping. Some displays speak SPI and I2C: make sure yours is set to I2C.</sub>
+
+**3. Flash it.** Open [the website](https://piyushpapaya.github.io/Claude-Usage-Display/#setup) in Chrome or Edge and press the button there.
+This way has not been tested with a real board yet. The [Arduino IDE](#flash-with-the-arduino-ide) works too.
+
+**4. Connect it.** The display shows a WiFi name and a password. Join that network with your phone, open `192.168.4.1`, choose your
+WiFi and enter the pairing code. The display then looks for the computer by itself. If the picture is shifted by two pixels, tick
+the box for the SSD1306.
+
+To change any of this later, hold the FLASH button (BOOT on an ESP32) for three seconds.
+
+<a id="flash-with-the-arduino-ide"></a>
+<details>
+<summary>Flash with the Arduino IDE</summary>
+
+1. Add the board package: *File, Preferences, Additional boards manager URLs*
+   - ESP8266: `https://arduino.esp8266.com/stable/package_esp8266com_index.json`
+   - ESP32: `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
+2. Install the libraries U8g2, ArduinoJson and WiFiManager (by tzapu).
+3. Open `claude_usage_display/claude_usage_display.ino`, choose *NodeMCU 1.0* or *ESP32 Dev Module*, and upload.
+
+There is nothing to fill in before you compile. The versions used here are in [.github/setup-arduino.sh](.github/setup-arduino.sh).
+
+</details>
+
+## Commands
+
+| | |
+| --- | --- |
+| `python usage_display.py setup` | Connect to Claude Code and start the server. `--autostart` also starts it at login. |
+| `python usage_display.py status` | What is running, the pairing code and the numbers |
+| `python usage_display.py start`, `stop` | Start or stop the server |
+| `python usage_display.py uninstall` | Stop, restore your old status line, delete the saved numbers |
+
+Setup makes a backup of `settings.json` first and changes only the `statusLine` entry. The backup stays when you uninstall.
+
+## How it works
+
+```mermaid
+flowchart LR
+  C[Claude Code] -->|status line| S[usage_display.py<br>on your computer]
+  S -->|WiFi| D[Display]
+  S --> B[Page in your browser]
 ```
 
-`SERVER_URL` is the LAN IP of the machine running `server.py` — not `localhost`, since the ESP is a different device. `secrets.h` is gitignored. Then flash to the ESP8266 from the Arduino IDE as usual.
+Claude Code runs the status line command after each answer and passes it a JSON message. For Pro, Max and Ultra plans it contains
+`rate_limits`, with the used percentage and the reset time of both windows. The command saves them, runs your own status line if you
+have one, and ends. The server is a separate process that reads the saved numbers. The display asks for them every ten seconds.
 
-The display can be dimmed with `#define OLED_CONTRAST 0..255` in `secrets.h` (default 160) — handy for an always-on desk display.
+The display finds the computer with a broadcast in the local network, so nothing breaks when the router hands out a new address.
 
-Prefer not to hardcode WiFi? Add `#define USE_WIFI_MANAGER` to `secrets.h` (and install the WiFiManager library). On first boot the ESP hosts a **ClaudeUsage** hotspot — connect from your phone and pick your network in the browser. Credentials are saved to flash; `SERVER_URL` is still required.
+[screen.cpp](claude_usage_display/screen.cpp) draws everything and knows nothing about WiFi or Arduino. For the simulator it is compiled
+with the ESP32-C3 compiler, and [simulator.js](site/simulator.js) executes those RISC-V instructions in the browser. That way the
+drawing code exists only once.
 
-## What ends up on the display
+## Privacy
 
-The pages rotate automatically every few seconds, with a small pixel-Claude animation on the transition:
+- It does not read your Claude credentials, contact Anthropic or use any of your limit.
+- The numbers are in `~/.claude-usage-display` on your computer: percentages, times, and the ids of the last 20 sessions, which it needs
+  to tell new numbers from old ones. Uninstalling deletes them.
+- Inside your network the data travels over plain HTTP. Other devices need the pairing code, and ten wrong codes in a minute lock an
+  address out. Somebody who can record your network traffic could still read the code and the percentages.
+- The website needs no account and has no tracking. Only its installer button loads something from elsewhere, ESP Web Tools from unpkg.com.
 
-- **SESSION** — 5-hour limit as a percentage, progress bar, time until reset
-- **WEEK** — 7-day limit plus a rough projection to end of window (`end~%`)
-- **MODELS** — per-model breakdown (Opus, Sonnet, …), only shown when present
-- **TREND** — sparkline history of the last samples for 5h and 7d
-- **EXTRA** — extra-usage credit, only when enabled
+## Good to know
 
-Bottom-left has a tiny status glyph: WiFi down, server unreachable, data stale (>10 min), or all good. On a fresh fetch you get a brief checkmark top-right.
+- New numbers only come with an answer in Claude Code in the terminal. Use on the web or on your phone shows up with the next one.
+- Limits per model and extra usage are not shown, because Claude Code does not pass them on.
+- `disableAllHooks` in the settings of Claude Code turns status lines off, and this with it.
+- WiFi networks that keep devices apart, as guest networks often do, do not work.
+- Version 2 compiles for both boards and both displays, but it has not run on a real device yet. The server was tested on Windows and Linux.
+  If you build one, [tell us how it went](https://github.com/PiyushPapaya/Claude-Usage-Display/issues).
 
-## Screenshots
+## Similar projects
 
-The web dashboard and the OLED show the same data. Drop images in a `docs/`
-folder and link them here:
+The idea is not new, and another project may suit you better. This table comes from reading their documentation on 30 December 2026; we did not run them.
 
-<!--
-![Web dashboard](docs/dashboard.png)
-![OLED display](docs/oled.jpg)
-![Wiring](docs/wiring.png)
--->
+| | This one | [Clawdmeter](https://github.com/HermannBjorgvin/Clawdmeter) | [claude-usage-display](https://github.com/JonLaRue/claude-usage-display) | [ClawdBuddy](https://github.com/eriknurgulde/ClawdBuddy) | [Claude-usage-monitor](https://github.com/gokulraj381/Claude-usage-monitor) | [clawdmeter-web](https://github.com/vin100time/clawdmeter-web) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Hardware | ESP8266 or ESP32, OLED 128×64 | Many ESP32 boards with colour screens | ESP32-S3 with a colour AMOLED | ESP32, OLED 128×64 | ESP32-C3, OLED 128×64 | ESP32, OLED 128×64 |
+| Numbers from | Status line | Your login token | Status line | Status line | A login token stored on the device | Your login token |
+| Updates without Claude Code running | No | Yes | No | No | Yes | Yes |
+| Try it in the browser | Yes | No, a simulator for developers | No | Runs as a window on the PC | No | Has a web page for your own data |
+| Also does | | Shows what Claude is doing, desktop app, buttons | Session details, help page | Shows what Claude is doing, clock, weather, air quality | Telegram alerts | Bar above the Windows taskbar, limits per model |
 
-## Development
+Take Clawdmeter if you want a colour screen and a finished app, and ClawdBuddy if you want a character that acts out what Claude is doing.
+Take this one if you want the cheapest parts, or prefer that nothing reads your login.
+[Tell us](https://github.com/PiyushPapaya/Claude-Usage-Display/issues) if something in the table is wrong or out of date.
 
-Pure helpers in `server.py` (label formatting, percentage rounding, reset-time
-math, locale resolution) are covered by tests:
+## Questions
 
-```
-pip install -r requirements-dev.txt
-pytest
-```
+**Is this allowed?** Anthropic documents the status line and the limits in it. Its [terms](https://code.claude.com/docs/en/legal-and-compliance)
+do not let developers collect or store Claude login tokens, which is why version 2 no longer reads them.
 
-## Notes
+**Why does the display say "Waiting"?** The limits arrive with the first answer in a session. Ask Claude Code something, and check
+`python usage_display.py status`. In a folder you have not trusted yet, Claude Code does not run status lines.
 
-On Windows use `start.bat`/`stop.bat`. On Linux/macOS use `./run.sh` (foreground), or install the systemd unit in [`docs/claude-usage.service`](docs/claude-usage.service) for an always-on background service. There's also a [`Dockerfile`](Dockerfile) (mount `~/.claude` in for the token). The server itself (`server.py`) is platform-independent.
+**The display says "Looking" and finds nothing.** Is the server running, are both in the same network, and does the firewall let Python
+through? You can type in the address of the computer during setup, `status` shows it.
 
-The usage endpoint isn't officially documented; it's the same one Claude Desktop and Claude Code use for `/usage`. So if Anthropic changes the format, the display can break until `server.py` is updated. Weekday labels in reset times default to English; set `DISPLAY_LOCALE=de` for German (`Mo`, `Di`, …) or `WEEKDAY_LABELS` for anything else.
+**I use several Claude config folders.** Run `setup` with `CLAUDE_CONFIG_DIR` set to the one you want.
 
-The server binds to `0.0.0.0` so the ESP can reach it. Keep it behind your router/firewall. `/raw` (unfiltered account data) is off unless you opt in with `USAGE_EXPOSE_RAW=1`, and even then only answers localhost.
+**I used version 1.** The [changelog](CHANGELOG.md) says how to switch.
 
-## License
+## Contributing
 
-MIT — see [LICENSE](LICENSE).
+[CONTRIBUTING.md](CONTRIBUTING.md) has the commands for tests, simulator and firmware. To draw for the same kind of display, try
+[OLED Display Studio](https://github.com/PiyushPapaya/OLED-Display-Studio).
+
+## Licence
+
+[MIT](LICENSE) © PiyushPapaya. [NOTICE](NOTICE) names the work of others in here.
+
+This is an independent project. It is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.

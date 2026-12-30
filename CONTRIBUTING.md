@@ -1,34 +1,18 @@
 # Contributing
 
-Thanks for improving Claude-Token-OLED! This is a small two-part project (a
-Flask server and an ESP8266 sketch), so the workflow is light.
+Bug reports, corrections and photos of finished devices are welcome.
 
-## Server (`server.py`)
+| Part | Where | Check |
+| --- | --- | --- |
+| Server, status line, setup | `usage_display.py` | `python -m unittest discover tests` and `uvx ruff@0.17.8 check .` |
+| Browser page | `dashboard.html` | Look at it, in light and dark, wide and narrow |
+| What the display shows | `claude_usage_display/screen.cpp` | `node tools/build-simulator.mjs`, then `node --test tests/simulator.test.mjs` |
+| WiFi, setup, fetching | `claude_usage_display/claude_usage_display.ino` | `tools/build-firmware.sh`, and a real board if you have one |
+| Website | `site/` | `python -m http.server -d site` |
 
-```bash
-pip install -r requirements-dev.txt
-ruff check server.py tests    # lint
-pytest                        # tests
-```
-
-- Keep the pure helpers (label/percentage/reset-time/locale logic) covered by
-  tests in `tests/`.
-- The code uses aligned one-liner guards (`if x: return y`) on purpose — `ruff`
-  is configured (in `pyproject.toml`) to allow them.
-- Never log or return the OAuth token, and keep `/raw` gated behind
-  `USAGE_EXPOSE_RAW`.
-
-## Firmware (`claude_usage_display/`)
-
-- Requires the ESP8266 core plus ArduinoJson and U8g2 (and WiFiManager only if
-  you build the captive-portal path).
-- CI compiles the sketch with `arduino-cli` for `esp8266:esp8266:nodemcuv2`. New
-  compile-time options should default to the existing behavior so the default
-  build stays green.
-- Test on hardware when you can — CI only checks that it compiles.
-
-## Pull requests
-
-- Branch off `main`, keep changes focused, and update `CHANGELOG.md`.
-- Make sure `ruff`, `pytest`, and the firmware compile all pass before opening
-  the PR (CI runs all three).
+- The tests work in temporary folders and never touch your own Claude Code settings.
+- After a change to `screen.cpp`, commit the new `site/firmware.js` too. `node tools/media.mjs` renews the pictures in `docs/`.
+- `.github/setup-arduino.sh` installs the cores and libraries for arduino-cli. The simulator needs the ESP32 core, because its compiler is in there.
+- The server uses only Python's standard library. Please keep it that way.
+- Nothing in here may read Claude credentials or call undocumented endpoints.
+- Say in the pull request what you tested, and whether it ran on hardware.
