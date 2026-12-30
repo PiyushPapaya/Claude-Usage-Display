@@ -46,7 +46,7 @@ work, and warns you before you run into a limit. If you do not want to build any
 
 The page in the browser:
 
-![Dashboard with two large numbers: session 42 percent, week 84 percent](docs/dashboard.png)
+![Dashboard with two large numbers: session 42 percent, week 84 percent](site/dashboard.png)
 
 ## Quick start
 

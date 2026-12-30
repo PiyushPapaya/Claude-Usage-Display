@@ -35,7 +35,7 @@ function update() {
   $('reset-out').textContent = duration(reset);
   $('reset').setAttribute('aria-valuetext', duration(reset));
   const situation = document.querySelector('[name=situation]:checked').value;
-  const numbers = { limits: [session(used, reset * 60), week(usedWeek)] };
+  const numbers = { limits: [session(used, Math.min(reset * 60 + 59, 5 * 3600)), week(usedWeek)] };
   simulator.set({
     live: numbers,
     old: { ...numbers, age: 2 * 3600 },
@@ -89,7 +89,7 @@ requestAnimationFrame(frame);
 // ---------------------------------------------------------------- the pictures further down
 
 const shots = {
-  session: [{ limits: [session(42, 133 * 60), week(68)] }, 2000],
+  week: [{ limits: [session(42, 133 * 60), week(68)] }, 10000],
   trend: [{ limits: [session(42, 133 * 60), week(68)] }, 18000],
   alarm: [{ limits: [session(96, 47 * 60), week(68)] }, 12000],
   quiet: [{ limits: [session(42, 3 * 3600), week(68)], age: 2 * 3600 }, 121000],
@@ -102,7 +102,19 @@ for (const canvas of document.querySelectorAll('[data-shot]')) {
   paint(canvas, shot);
 }
 
-// ---------------------------------------------------------------- flashing
+// ---------------------------------------------------------------- setup
+
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('commands').textContent);
+    $('copy').textContent = 'Copied';
+  } catch {
+    getSelection().selectAllChildren($('commands')); // Ready for Ctrl+C.
+    $('copy').textContent = 'Selected';
+  }
+  setTimeout(() => { $('copy').textContent = 'Copy'; }, 2000);
+});
+
 
 $('flash-load').addEventListener('click', async (event) => {
   const note = $('flash-note');

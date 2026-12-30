@@ -60,8 +60,8 @@
 <section id="shows">
   <h2>What it shows</h2>
   <div class="shows">
-    <figure class="wide"><canvas data-shot="session" width="768" height="384" role="img" aria-label="Session page: 42 percent used, resets in 2 hours 13 minutes, about 75 percent at the end"></canvas>
-      <figcaption><h3>Session and week</h3>One page each, turning every eight seconds. The countdown runs on the device. "end ~75%" is where you land if you go on at this window's average pace. It appears after one hour of a session and one day of a week, because earlier it would be a guess.</figcaption></figure>
+    <figure class="wide"><canvas data-shot="week" width="768" height="384" role="img" aria-label="Week page: 68 percent used, resets in 2 days 9 hours, about 103 percent at the end"></canvas>
+      <figcaption><h3>Session and week</h3>One page each, turning every eight seconds. The countdown runs on the device. "end ~103%" is where you land if you go on at this window's average pace, so this week would run out early. It appears after one hour of a session and one day of a week, because earlier it would be a guess.</figcaption></figure>
     <figure><canvas data-shot="trend" width="768" height="384" role="img" aria-label="Trend page with two curves"></canvas>
       <figcaption><h3>Trend</h3>The last 5 hours and the last 7 days.</figcaption></figure>
     <figure><canvas data-shot="alarm" width="768" height="384" role="img" aria-label="Session page with the title Session above 95 percent in a bright bar"></canvas>
@@ -69,7 +69,10 @@
     <figure><canvas data-shot="quiet" width="768" height="384" role="img" aria-label="Quiet screen with one small line of numbers and the text 2h ago"></canvas>
       <figcaption><h3>Quiet</h3>After 30 minutes without Claude Code it goes dark, down to one small line that wanders to spare the OLED. From 22:00 to 7:00 it dims.</figcaption></figure>
   </div>
-  <p class="note">The same numbers are on a page in your browser, on the computer itself or on a phone in the same network. You can use that without building anything.</p>
+  <div class="browser">
+    <div><h3>In the browser</h3><p>The same numbers are on a page on your computer, and on any phone in the same network that has the pairing code. You can use that without building anything.</p></div>
+    <img src="dashboard.png" width="1440" height="900" loading="lazy" alt="The page in the browser with sample data: two large numbers, session 42 percent and week 84 percent, with reset times and trends">
+  </div>
 </section>
 
 <section id="build">
@@ -98,9 +101,9 @@
   <ol class="steps">
     <li><h3>On the computer</h3>
       <p>You need Python 3.9 or newer and Claude Code with a Pro, Max or Ultra plan.</p>
-      <pre tabindex="0"><code>git clone https://github.com/PiyushPapaya/Claude-Usage-Display.git
+      <div class="copy"><button type="button" class="btn" id="copy">Copy</button><pre tabindex="0"><code id="commands">git clone https://github.com/PiyushPapaya/Claude-Usage-Display.git
 cd Claude-Usage-Display
-python usage_display.py setup --autostart</code></pre>
+python usage_display.py setup --autostart</code></pre></div>
       <p>This adds a status line to Claude Code, starts a small server and prints a pairing code. If you already have a status line, you keep it. On macOS and Linux the command is <code>python3</code>. If Windows asks about the network, allow access.</p></li>
     <li><h3>On the board</h3>
       <p>Connect it by USB and install the firmware from this page. This works in Chrome and Edge on a computer.</p>
