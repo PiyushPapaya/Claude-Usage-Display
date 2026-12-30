@@ -7,6 +7,7 @@ import { HEIGHT, Simulator, WIDTH } from '../site/simulator.js';
 const docs = join(import.meta.dirname, '../docs');
 const PALETTE = [[7, 9, 11], [222, 240, 255], [23, 65, 143], [255, 210, 31]];
 const [OFF, LIT, BOARD, PIN] = [0, 1, 2, 3];
+const EDGE = 8; // The black border of the display.
 
 // The GIF writer follows src/gif.js of OLED Display Studio by the same author.
 function packLzw(pixels) {
@@ -75,7 +76,7 @@ function picture(width, height) {
     for (let j = y; j < y + h; j++) pixels.fill(color, j * width + x, j * width + x + w);
   };
   const screen = (simulator, left, top, scale) => {
-    box(left, top, WIDTH * scale, HEIGHT * scale, OFF);
+    box(left - EDGE, top - EDGE, WIDTH * scale + 2 * EDGE, HEIGHT * scale + 2 * EDGE, OFF);
     for (let y = 0; y < HEIGHT; y++) {
       for (let x = 0; x < WIDTH; x++) if (simulator.pixel(x, y)) box(left + x * scale, top + y * scale, scale, scale, LIT);
     }
@@ -88,7 +89,7 @@ mkdirSync(docs, { recursive: true });
 // The demo: all pages, then the session runs into its limit.
 {
   const S = 5;
-  const [width, height] = [WIDTH * S + 48, HEIGHT * S + 80];
+  const [width, height] = [WIDTH * S + 64, HEIGHT * S + 96];
   const device = new Simulator();
   const frames = [];
   let shown = '';
@@ -105,7 +106,7 @@ mkdirSync(docs, { recursive: true });
       shown = now;
       const p = picture(width, height);
       for (let i = 0; i < 4; i++) p.box(width / 2 - 78 + i * 48, 18, 12, 12, PIN);
-      p.screen(device, 24, 46, S);
+      p.screen(device, 32, 54, S);
       frames.push({ pixels: p.pixels, delay: 50 });
     }
   };
@@ -122,7 +123,7 @@ mkdirSync(docs, { recursive: true });
 // One picture with six states.
 {
   const S = 3;
-  const [cellW, cellH, gap] = [WIDTH * S, HEIGHT * S, 12];
+  const [cellW, cellH, gap] = [WIDTH * S, HEIGHT * S, 28];
   const [width, height] = [cellW * 3 + gap * 4, cellH * 2 + gap * 3];
   const p = picture(width, height);
   const numbers = { limits: [session(42, 133 * 60), week(68)] };

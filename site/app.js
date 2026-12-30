@@ -135,7 +135,7 @@ $('copy').addEventListener('click', async () => {
 $('flash-load').addEventListener('click', async (event) => {
   const note = $('flash-note');
   if (!('serial' in navigator)) {
-    note.textContent = 'This browser cannot talk to USB devices. Please open this page in Chrome or Edge on a computer.';
+    note.textContent = 'This browser cannot reach USB devices. Open this page in Chrome or Edge on a computer.';
     return;
   }
   const button = event.currentTarget;

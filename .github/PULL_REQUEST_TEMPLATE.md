@@ -1,3 +1,3 @@
-**What and why**
+What does this change, and why?
 
-**Tested how?** Please say whether it ran on a real board.
+How did you test it? Please say whether it ran on a real board.

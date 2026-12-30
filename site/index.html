@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Claude Usage Display: your Claude limits on a small OLED</title>
-<meta name="description" content="A desk gadget from an ESP8266 and a 128x64 OLED that shows your Claude session and weekly limits. Try it in the browser. It never touches your login.">
+<title>Claude Usage Display: your Claude limits on your desk</title>
+<meta name="description" content="A small display on your desk that shows how much of your Claude limits you have used and when they reset. Build it from an ESP8266 and an OLED, or try it in the browser.">
 <link rel="canonical" href="https://piyushpapaya.github.io/Claude-Usage-Display/">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Claude Usage Display">
-<meta property="og:description" content="Your Claude session and weekly limits on a small OLED. Try it in the browser.">
+<meta property="og:description" content="A small display that shows how much of your Claude limits you have used and when they reset. Try it in the browser.">
 <meta property="og:url" content="https://piyushpapaya.github.io/Claude-Usage-Display/">
 <meta property="og:image" content="https://piyushpapaya.github.io/Claude-Usage-Display/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,8 +28,8 @@
   <main id="top">
     <div class="hero">
       <div class="pitch">
-        <h1>See your Claude limits without asking for them</h1>
-        <p>A small display on your desk shows how much of your session and your week is used, and when each limit resets. It takes an ESP8266, an OLED and four wires.</p>
+        <h1>Your Claude limits on a small display</h1>
+        <p>It stands on your desk, shows how much of your session and your week you have used, and counts down to the reset. You can build it from an ESP8266, an OLED and four wires.</p>
         <p class="actions"><a class="btn main" href="#build">Build one</a><a class="btn" href="#setup">Set it up</a></p>
       </div>
 
@@ -51,7 +51,7 @@
           <label><input type="radio" name="situation" value="none"><span>No data yet</span></label>
         </fieldset>
         <div class="buttons"><button type="button" class="btn" id="next">Next page</button><button type="button" class="btn" id="pause" aria-pressed="false">Pause</button></div>
-        <p class="fine">Sample data. The picture comes from the display's own code: the file that draws on the real OLED, compiled for an ESP32-C3 and run here in a small <span class="keep">RISC-V</span> interpreter.</p>
+        <p class="fine">This is sample data. The simulator runs the same drawing code as the real display. It was compiled for an ESP32-C3 and runs here in a small <span class="keep">RISC-V</span> interpreter.</p>
       </form>
     </div>
   </main>
@@ -61,16 +61,16 @@
   <h2>What it shows</h2>
   <div class="shows">
     <figure class="wide"><canvas data-shot="week" width="768" height="384" role="img" aria-label="Week page: 68 percent used, resets in 2 days 9 hours, about 103 percent at the end"></canvas>
-      <figcaption><h3>Session and week</h3>One page each, turning every eight seconds. The countdown runs on the device. "end ~103%" is where you land if you go on at this window's average pace, so this week would run out early. It appears after one hour of a session and one day of a week, because earlier it would be a guess.</figcaption></figure>
+      <figcaption><h3>Session and week</h3>Each has its own page, and the display turns to the next one every eight seconds. "end ~103%" is where you land if you go on at the same pace, so this week would run out early. The estimate appears after the first hour of a session and the first day of a week.</figcaption></figure>
     <figure><canvas data-shot="trend" width="768" height="384" role="img" aria-label="Trend page with two curves"></canvas>
-      <figcaption><h3>Trend</h3>The last 5 hours and the last 7 days.</figcaption></figure>
+      <figcaption><h3>Trend</h3>This page shows how the last 5 hours and the last 7 days went.</figcaption></figure>
     <figure><canvas data-shot="alarm" width="768" height="384" role="img" aria-label="Session page with the title Session above 95 percent in a bright bar"></canvas>
-      <figcaption><h3>Warnings</h3>The title lights up at 80%. At 95% the screen flashes for ten seconds and stays on that page.</figcaption></figure>
+      <figcaption><h3>Warnings</h3>From 80% the title lights up. From 95% the screen flashes for ten seconds and then stays on that page.</figcaption></figure>
     <figure><canvas data-shot="quiet" width="768" height="384" role="img" aria-label="Quiet screen with one small line of numbers and the text 2h ago"></canvas>
-      <figcaption><h3>Quiet</h3>After 30 minutes without Claude Code it goes dark, down to one small line that wanders to spare the OLED. From 22:00 to 7:00 it dims.</figcaption></figure>
+      <figcaption><h3>Quiet</h3>After 30 minutes without news from Claude Code only a small line is left. It moves around so that nothing burns into the OLED. From 22:00 to 7:00 the display dims.</figcaption></figure>
   </div>
   <div class="browser">
-    <div><h3>In the browser</h3><p>The same numbers are on a page on your computer, and on any phone in the same network that has the pairing code. You can use that without building anything.</p></div>
+    <div><h3>In the browser</h3><p>You can read this page from across the room. The mark on each bar shows where you would be now if you used the limit evenly. It works without the display, on your computer or on a phone in the same network.</p></div>
     <img src="dashboard.png" width="1440" height="900" loading="lazy" alt="The page in the browser with sample data: two large numbers, session 42 percent and week 84 percent, with reset times and trends">
   </div>
 </section>
@@ -88,11 +88,11 @@
           <tr><th scope="row">USB cable that carries data</th><td></td></tr>
         </tbody>
       </table></div>
-      <p class="fine">Prices at BerryBase on 30 December 2026, without shipping. The shop is an example, any other works too. Some displays speak SPI and I2C: make sure yours is set to I2C.</p>
-      <p>Displays with an SH1106 or an SSD1306 controller both work. If you have the second kind, tick a box during setup.</p>
-      <p>An ESP32 board works as well. Connect SDA to GPIO 21 and SCL to GPIO 22.</p>
+      <p class="fine">Prices at BerryBase on 30 December 2026, without shipping. Parts from other shops work too. Some displays speak SPI and I2C and have to be set to I2C.</p>
+      <p>The display can have an SH1106 or an SSD1306 controller. For an SSD1306 you tick a box during setup.</p>
+      <p>An ESP32 board works too. Connect SDA to GPIO 21 and SCL to GPIO 22.</p>
     </div>
-    <figure><img src="wiring.svg" width="860" height="470" alt="Wiring diagram: GND to GND, VCC to 3V3, SCL to D1, SDA to D2"><figcaption class="fine">The order of the pins differs between displays. Go by the printed labels.</figcaption></figure>
+    <figure><img src="wiring.svg" width="860" height="470" alt="Wiring diagram: GND to GND, VCC to 3V3, SCL to D1, SDA to D2"><figcaption class="fine">The order of the pins differs between displays. Follow the printed labels.</figcaption></figure>
   </div>
 </section>
 
@@ -104,37 +104,37 @@
       <div class="copy"><button type="button" class="btn" id="copy">Copy</button><pre tabindex="0"><code id="commands">git clone https://github.com/PiyushPapaya/Claude-Usage-Display.git
 cd Claude-Usage-Display
 python usage_display.py setup --autostart</code></pre></div>
-      <p>This adds a status line to Claude Code, starts a small server and prints a pairing code. If you already have a status line, you keep it. On macOS and Linux the command is <code>python3</code>. If Windows asks about the network, allow access.</p></li>
+      <p>Setup adds a status line to Claude Code, starts a small server and prints a pairing code. If you already have a status line, it stays. On macOS and Linux write <code>python3</code>. If the Windows firewall asks about Python, allow it.</p></li>
     <li><h3>On the board</h3>
-      <p>Connect it by USB and install the firmware from this page. This works in Chrome and Edge on a computer.</p>
+      <p>Connect the board by USB and install the firmware from here. You need Chrome or Edge on a computer.</p>
       <div id="flash"><button type="button" class="btn main" id="flash-load">Prepare the installer</button></div>
-      <p class="fine" id="flash-note" role="status">Loads <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> from unpkg.com. Not yet tested with a real board. The <a href="https://github.com/PiyushPapaya/Claude-Usage-Display#flash-with-the-arduino-ide">Arduino IDE</a> works too.</p></li>
+      <p class="fine" id="flash-note" role="status">Loads <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> from unpkg.com. Nobody has tried this with a real board yet. If it fails, use the <a href="https://github.com/PiyushPapaya/Claude-Usage-Display/blob/main/docs/setup.md#flash-with-the-arduino-ide">Arduino IDE</a>.</p></li>
     <li><h3>On your phone</h3>
-      <p>The display shows a WiFi name and a password. Join that network, open 192.168.4.1, choose your own WiFi and enter the pairing code. The display then finds the computer by itself.</p></li>
+      <p>The display shows a WiFi name and a password. Join that network, open 192.168.4.1, choose your own WiFi and type in the pairing code. The display then finds the computer by itself.</p></li>
   </ol>
-  <p class="note">To change something later, hold the FLASH button (BOOT on an ESP32) for three seconds. <code>python usage_display.py uninstall</code> removes everything from the computer and restores your old status line.</p>
+  <p class="note">To change something later, hold the FLASH button (BOOT on an ESP32) for three seconds. <code>python usage_display.py uninstall</code> puts your old status line back and deletes the saved numbers. The <a href="https://github.com/PiyushPapaya/Claude-Usage-Display/blob/main/docs/setup.md">setup guide</a> helps if something does not work.</p>
 </section>
 
 <section id="privacy">
   <h2>Privacy</h2>
   <div class="columns">
-    <p>Claude Code hands your limits to its status line, which is <a href="https://code.claude.com/docs/en/statusline">a documented feature</a>. This project reads them there. It does not open your Claude login, sends nothing to Anthropic and uses none of your limit.</p>
-    <p>The numbers stay in a folder on your computer and travel only inside your own network, over plain HTTP. Other devices need the pairing code. That keeps curious people out, but anyone who can record the traffic in your network could read the code and the percentages.</p>
+    <p>Claude Code passes your limits to its <a href="https://code.claude.com/docs/en/statusline">status line</a>, and this project reads them there. It does not read your Claude login and does not contact Anthropic. It uses none of your limit.</p>
+    <p>The numbers are saved on your computer and sent only inside your own network. Other devices need the pairing code. The connection is not encrypted, so somebody who records the traffic in your network could read the code and the percentages. This website has no tracking.</p>
   </div>
 </section>
 
 <section id="questions">
   <h2>Questions</h2>
-  <details><summary>Why are the numbers sometimes old?</summary><p>They arrive with each answer in Claude Code in the terminal. When you use Claude on the web or on your phone, the display learns of it with your next answer in Claude Code. It shows how old its numbers are, and it knows when a window has reset.</p></details>
-  <details><summary>Can it show limits per model or extra usage?</summary><p>No. Claude Code does not pass those to the status line, and there is no other documented source for them.</p></details>
-  <details><summary>Does it work with an API key?</summary><p>No. The limits exist only for Pro, Max and Ultra plans.</p></details>
-  <details><summary>What if my computer gets a new address?</summary><p>The display asks the network again and finds it. Some guest networks keep devices apart. There this cannot work, and typing in the address does not help either.</p></details>
-  <details><summary>Which systems does it run on?</summary><p>The computer part is tested on Windows and Linux by its automatic tests. macOS is part of the same tests on GitHub, but nobody has reported on daily use.</p></details>
+  <details><summary>Why are the numbers sometimes old?</summary><p>New numbers come with each answer in Claude Code in the terminal. What you use on the web or on your phone shows up with the next one. The display tells you how old its numbers are.</p></details>
+  <details><summary>Can it show limits per model or extra usage?</summary><p>No. Claude Code does not pass them on, and no other documented source has them.</p></details>
+  <details><summary>Does it work with an API key?</summary><p>No. Only Pro, Max and Ultra plans have these limits.</p></details>
+  <details><summary>What if my computer gets a new address?</summary><p>The display searches the network again and finds it. This does not work in guest networks that keep devices apart.</p></details>
+  <details><summary>Which systems does it run on?</summary><p>Windows, macOS and Linux. It was tried by hand on Windows. On macOS and Linux only the automatic tests have run so far.</p></details>
 </section>
 
 <footer>
-  <p>An independent project, not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.</p>
-  <p><a href="https://github.com/PiyushPapaya/Claude-Usage-Display">Source code</a>, MIT licence. Want to draw for the same display? Try <a href="https://oled-display-studio.vercel.app/">OLED Display Studio</a>.</p>
+  <p>This is an independent project and is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.</p>
+  <p><a href="https://github.com/PiyushPapaya/Claude-Usage-Display">Source code</a>, MIT licence. To draw your own pictures for such a display, try <a href="https://oled-display-studio.vercel.app/">OLED Display Studio</a>.</p>
 </footer>
 </body>
 </html>
