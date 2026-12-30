@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" role="img" font-weight="600" 
+font-family="Archivo, Segoe UI, Helvetica, Arial, sans-serif">
+<title>Wiring: GND to GND, VCC to 3V3, SCL to D1, SDA to D2</title>
+<rect width="860" height="470" rx="8" fill="#f4f6f7"/>
+<rect x="70" y="30" width="190" height="410" rx="8" fill="#20252b"/>
+<rect x="105" y="42" width="110" height="112" rx="3" fill="#aab2ba"/>
+<text x="160" y="104" text-anchor="middle" font-size="16" fill="#20252b">ESP8266</text>
+<text x="150" y="250" text-anchor="middle" font-size="19" fill="#f4f6f7">NodeMCU</text>
+<rect x="136" y="412" width="58" height="36" rx="4" fill="#aab2ba"/>
+<text x="165" y="435" text-anchor="middle" font-size="13" fill="#20252b">USB</text>
+<circle cx="84" cy="92" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="92" r="4.5" fill="#59626b"/>
+<circle cx="84" cy="115" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="115" r="4.5" fill="#ffd21f"/>
+<text x="234" y="120" text-anchor="end" font-size="14" fill="#fff">D1</text>
+<circle cx="84" cy="138" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="138" r="4.5" fill="#ffd21f"/>
+<text x="234" y="143" text-anchor="end" font-size="14" fill="#fff">D2</text>
+<circle cx="84" cy="161" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="161" r="4.5" fill="#59626b"/>
+<text x="234" y="166" text-anchor="end" font-size="14" fill="#98a2ac">D3</text>
+<circle cx="84" cy="184" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="184" r="4.5" fill="#59626b"/>
+<text x="234" y="189" text-anchor="end" font-size="14" fill="#98a2ac">D4</text>
+<circle cx="84" cy="207" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="207" r="4.5" fill="#ffd21f"/>
+<text x="234" y="212" text-anchor="end" font-size="14" fill="#fff">3V3</text>
+<circle cx="84" cy="230" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="230" r="4.5" fill="#ffd21f"/>
+<text x="234" y="235" text-anchor="end" font-size="14" fill="#fff">GND</text>
+<circle cx="84" cy="253" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="253" r="4.5" fill="#59626b"/>
+<text x="234" y="258" text-anchor="end" font-size="14" fill="#98a2ac">D5</text>
+<circle cx="84" cy="276" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="276" r="4.5" fill="#59626b"/>
+<text x="234" y="281" text-anchor="end" font-size="14" fill="#98a2ac">D6</text>
+<circle cx="84" cy="299" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="299" r="4.5" fill="#59626b"/>
+<text x="234" y="304" text-anchor="end" font-size="14" fill="#98a2ac">D7</text>
+<circle cx="84" cy="322" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="322" r="4.5" fill="#59626b"/>
+<text x="234" y="327" text-anchor="end" font-size="14" fill="#98a2ac">D8</text>
+<circle cx="84" cy="345" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="345" r="4.5" fill="#59626b"/>
+<text x="234" y="350" text-anchor="end" font-size="14" fill="#98a2ac">RX</text>
+<circle cx="84" cy="368" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="368" r="4.5" fill="#59626b"/>
+<text x="234" y="373" text-anchor="end" font-size="14" fill="#98a2ac">TX</text>
+<circle cx="84" cy="391" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="391" r="4.5" fill="#59626b"/>
+<text x="234" y="396" text-anchor="end" font-size="14" fill="#98a2ac">GND</text>
+<circle cx="84" cy="414" r="4.5" fill="#59626b"/>
+<circle cx="246" cy="414" r="4.5" fill="#59626b"/>
+<text x="234" y="419" text-anchor="end" font-size="14" fill="#98a2ac">3V3</text>
+<rect x="560" y="80" width="250" height="250" rx="8" fill="#17418f"/><rect x="576" y="142" width="218" height="124" fill="#0a0c0f"/><text x="685" y="300" text-anchor="middle" font-size="15" fill="#fff">OLED, 128x64, I2C</text><g fill="#fff"><path d="M596 166h9v22h16v-22h9v50h-9v-19h-25zM640 166h34v29h-25v12h25v9h-34v-30h25v-11h-25z"/><path d="M596 236h76v12h-76z"/></g><path d="M672 236h100v12H672z" fill="#434b54"/>
+<path d="M625 96V28H330V230H246" fill="none" stroke="#f4f6f7" stroke-width="11" stroke-linejoin="round"/>
+<path d="M625 96V28H330V230H246" fill="none" stroke="#24282d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M665 96V41H370V207H246" fill="none" stroke="#f4f6f7" stroke-width="11" stroke-linejoin="round"/>
+<path d="M665 96V41H370V207H246" fill="none" stroke="#c62a24" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M705 96V54H450V115H246" fill="none" stroke="#f4f6f7" stroke-width="11" stroke-linejoin="round"/>
+<path d="M705 96V54H450V115H246" fill="none" stroke="#d79a00" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M745 96V67H410V138H246" fill="none" stroke="#f4f6f7" stroke-width="11" stroke-linejoin="round"/>
+<path d="M745 96V67H410V138H246" fill="none" stroke="#1f7a4a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="625" cy="96" r="5.5" fill="#ffd21f"/><text x="625" y="125" text-anchor="middle" font-size="14" fill="#fff">GND</text>
+<path d="M540 372h26" stroke="#24282d" stroke-width="6" stroke-linecap="round"/><text x="578" y="378" font-size="17" fill="#17181b">GND to GND</text>
+<circle cx="665" cy="96" r="5.5" fill="#ffd21f"/><text x="665" y="125" text-anchor="middle" font-size="14" fill="#fff">VCC</text>
+<path d="M700 372h26" stroke="#c62a24" stroke-width="6" stroke-linecap="round"/><text x="738" y="378" font-size="17" fill="#17181b">VCC to 3V3</text>
+<circle cx="705" cy="96" r="5.5" fill="#ffd21f"/><text x="705" y="125" text-anchor="middle" font-size="14" fill="#fff">SCL</text>
+<path d="M540 406h26" stroke="#d79a00" stroke-width="6" stroke-linecap="round"/><text x="578" y="412" font-size="17" fill="#17181b">SCL to D1</text>
+<circle cx="745" cy="96" r="5.5" fill="#ffd21f"/><text x="745" y="125" text-anchor="middle" font-size="14" fill="#fff">SDA</text>
+<path d="M700 406h26" stroke="#1f7a4a" stroke-width="6" stroke-linecap="round"/><text x="738" y="412" font-size="17" fill="#17181b">SDA to D2</text>
+</svg>
