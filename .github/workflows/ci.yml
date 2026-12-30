@@ -19,14 +19,14 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: $(command -v python3 || command -v python) -m unittest discover tests
 
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - run: pipx run ruff==0.17.8 check .
@@ -40,14 +40,14 @@ jobs:
         board: [esp8266, esp32]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: arduino/setup-arduino-cli@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: arduino/setup-arduino-cli@b3cda96fddef6af6c56b4c5efb5c47e2357935db # v2.1.0
         with:
           version: 1.5.1
       - run: bash .github/setup-arduino.sh ${{ matrix.board }}
       # One build covers SH1106 and SSD1306. The display is chosen during setup.
       - run: bash tools/build-firmware.sh ${{ matrix.board }}
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: matrix.board == 'esp32'
         with:
           node-version: 24
