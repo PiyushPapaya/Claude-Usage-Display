@@ -217,6 +217,25 @@ class Install(Sandbox):
         self.assertEqual(self.status_line(data).stdout.decode().strip(), "5h 7% | week 80%")
 
 
+@unittest.skipUnless(os.name == "nt", "Windows looks for programs in the current folder")
+class WindowsShell(unittest.TestCase):
+    def test_programs_in_the_current_folder_are_ignored(self):
+        before = os.getcwd()
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("bash.exe", "powershell.exe"):
+                (Path(folder) / name).write_bytes(b"")
+            os.chdir(folder)
+            try:
+                for system in ("", "MINGW64"):
+                    path = os.pathsep.join([".", "", os.environ["PATH"]])
+                    with mock.patch.dict(os.environ, {"MSYSTEM": system, "PATH": path}):
+                        shell = Path(ud.windows_shell()[0])
+                    self.assertTrue(shell.is_absolute() and shell.is_file())
+                    self.assertNotEqual(shell.parent.resolve(), Path(folder).resolve())
+            finally:
+                os.chdir(before)
+
+
 class StartStop(Sandbox):
     def test_stop_ends_only_the_server(self):
         other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)  # claude"])

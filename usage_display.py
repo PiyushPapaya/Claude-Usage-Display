@@ -16,6 +16,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -50,13 +51,13 @@ def read_json(path):
 
 def write_file(path, data):
     """Replace a file in one step, so that nobody ever reads half of it."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    tmp.write_bytes(data)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    handle, tmp = tempfile.mkstemp(dir=path.parent, prefix=f"{path.name}.", suffix=".tmp")  # Only the user can read it.
+    tmp = Path(tmp)
+    with open(handle, "wb") as file:
+        file.write(data)
     if path.exists():
         shutil.copymode(path, tmp)
-    elif os.name == "posix":
-        tmp.chmod(0o600)
     for attempt in range(5):
         try:
             os.replace(tmp, path)
@@ -159,13 +160,22 @@ def summary(state, now):
 
 # ---------------------------------------------------------------- status line
 
+def windows_shell():
+    """Git Bash or PowerShell, by full path. Windows would look in the current folder first, and that may be
+    a project somebody else wrote."""
+    if os.environ.get("MSYSTEM"):
+        for folder in os.environ.get("PATH", "").split(os.pathsep):
+            bash = Path(folder) / "bash.exe"
+            if bash.is_absolute() and bash.is_file():
+                return [str(bash), "-c"]
+    system = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
+    return [str(system / "WindowsPowerShell/v1.0/powershell.exe"), "-NoProfile", "-Command"]
+
+
 def run_previous(command, data):
     """Run the status line that was there before, in the shell Claude Code uses."""
-    shell = ["/bin/sh", "-c", command]
-    if os.name == "nt":
-        bash = os.environ.get("MSYSTEM") and shutil.which("bash")
-        shell = [bash, "-c", command] if bash else ["powershell", "-NoProfile", "-Command", command]
-    return subprocess.run(shell, input=data, check=False).returncode
+    shell = windows_shell() if os.name == "nt" else ["/bin/sh", "-c"]
+    return subprocess.run([*shell, command], input=data, check=False).returncode
 
 
 def cmd_statusline(_args):

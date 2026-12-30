@@ -137,7 +137,8 @@ drawing code exists only once.
 - The numbers are in `~/.claude-usage-display` on your computer: percentages, times, and the ids of the last 20 sessions, which it needs
   to tell new numbers from old ones. Uninstalling deletes them.
 - Inside your network the data travels over plain HTTP. Other devices need the pairing code, and ten wrong codes in a minute lock an
-  address out. Somebody who can record your network traffic could still read the code and the percentages.
+  address out. Somebody in your network who records the traffic, or answers the display's search in place of your computer, could still
+  get the code and with it the percentages. The code opens nothing else. Typing in the address during setup turns the search off.
 - The website needs no account and has no tracking. Only its installer button loads something from elsewhere, ESP Web Tools from unpkg.com.
 
 ## Good to know
