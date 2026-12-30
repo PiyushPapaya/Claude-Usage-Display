@@ -439,7 +439,7 @@ def cmd_start(_args):
     with LOG.open("wb") as log:
         process = subprocess.Popen([windowless_python(), str(HERE / "usage_display.py"), "serve"],
                                    stdin=subprocess.DEVNULL, stdout=log, stderr=log, cwd=HOME, **options)
-    for _ in range(50):
+    for _ in range(150):  # A busy computer can need a while.
         if port := running_port():
             print(f"Running. Dashboard: http://localhost:{port}")
             return 0
