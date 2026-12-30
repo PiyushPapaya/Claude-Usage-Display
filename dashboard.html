@@ -31,15 +31,21 @@
   h2 { margin: 0; font-size: clamp(1.25rem, 2.2vw, 2.25rem); font-weight: 600; line-height: 1.2; }
   .number { margin: 0; font-size: clamp(6rem, 21vw, 25rem); font-weight: 700; line-height: 1; letter-spacing: -.04em; color: var(--tone); white-space: nowrap; }
   .number span { font-size: .4em; letter-spacing: 0; margin-left: .06em; }
-  .bar { height: clamp(16px, 2.6vh, 30px); background: var(--track); }
+  .bar { position: relative; height: clamp(18px, 3vh, 34px); background: var(--track); }
   .bar div { height: 100%; width: 0; background: var(--tone); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+  .bar i { position: absolute; top: -7px; bottom: -7px; width: 4px; margin-left: -2px; background: var(--ink); box-shadow: 0 0 0 2px var(--page); }
   .reset { margin: .5em 0 0; font-size: clamp(1.5rem, 3.1vw, 3.5rem); font-weight: 600; line-height: 1.2; }
   .note { margin: .4em 0 0; color: var(--muted); font-size: clamp(1rem, 1.25vw, 1.25rem); min-height: 1.4em; text-wrap: pretty; }
-  figure { margin: auto 0 0; padding-top: 28px; }
-  svg { display: block; width: 100%; height: clamp(56px, 13vh, 140px); border-bottom: 1px solid var(--line); }
-  svg path { fill: var(--tone); }
+  figure { flex: 1; display: flex; flex-direction: column; margin: 0; padding-top: 40px; }
+  .chart { flex: 1; position: relative; min-height: 80px; border: solid var(--line); border-width: 1px 0; }
+  .chart span { position: absolute; bottom: calc(100% + 4px); left: 0; color: var(--muted); font-size: .875rem; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  svg .area { fill: var(--tone); opacity: .28; shape-rendering: crispEdges; }
+  svg .edge { fill: none; stroke: var(--tone); stroke-width: 3px; vector-effect: non-scaling-stroke; }
   figcaption { display: flex; justify-content: space-between; color: var(--muted); font-size: .875rem; padding-top: 6px; }
-  footer { color: var(--muted); }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; color: var(--muted); }
+  footer p { margin: 0; }
+  .old { color: var(--ink); font-weight: 600; }
   .problem { color: var(--alarm); font-weight: 600; }
   form { margin: auto; max-width: 26rem; }
   form h2 { margin-bottom: .5em; }
@@ -53,8 +59,8 @@
   @media (max-width: 700px) {
     main { grid-template-columns: 1fr; gap: 40px; }
     .number { font-size: clamp(6rem, 38vw, 12rem); }
-    svg { height: 64px; }
-    figure { padding-top: 16px; }
+    .chart { min-height: 96px; }
+    figure { padding-top: 32px; }
   }
   @media (prefers-reduced-motion: reduce) { .bar div { transition: none; } }
 </style>
@@ -66,22 +72,22 @@
   <section id="five_hour">
     <h2>Session</h2>
     <p class="number"><b></b><span>%</span></p>
-    <div class="bar"><div></div></div>
+    <div class="bar"><div></div><i title="Where even use would be now"></i></div>
     <p class="reset"></p>
     <p class="note"></p>
     <figure>
-      <svg viewBox="0 0 48 100" preserveAspectRatio="none" role="img" aria-label="Use over the last 5 hours"><path/></svg>
+      <div class="chart"><span>100%</span><svg viewBox="0 0 48 100" preserveAspectRatio="none" role="img" aria-label="Use over the last 5 hours"><path class="area"/><path class="edge"/></svg></div>
       <figcaption><span>5 hours ago</span><span>now</span></figcaption>
     </figure>
   </section>
   <section id="seven_day">
     <h2>Week</h2>
     <p class="number"><b></b><span>%</span></p>
-    <div class="bar"><div></div></div>
+    <div class="bar"><div></div><i title="Where even use would be now"></i></div>
     <p class="reset"></p>
     <p class="note"></p>
     <figure>
-      <svg viewBox="0 0 48 100" preserveAspectRatio="none" role="img" aria-label="Use over the last 7 days"><path/></svg>
+      <div class="chart"><span>100%</span><svg viewBox="0 0 48 100" preserveAspectRatio="none" role="img" aria-label="Use over the last 7 days"><path class="area"/><path class="edge"/></svg></div>
       <figcaption><span>7 days ago</span><span>now</span></figcaption>
     </figure>
   </section>
@@ -95,11 +101,12 @@
   <p id="wrong" class="problem" role="alert"></p>
 </form>
 
-<footer id="state" role="status">Loading</footer>
+<footer><p id="state" role="status">Loading</p><p id="legend" hidden>The mark on each bar shows where even use would be now.</p></footer>
 
 <script>
 const $ = (selector, root = document) => root.querySelector(selector);
-const NAMES = ['five_hour', 'seven_day'];
+const LENGTH = { five_hour: 5 * 3600, seven_day: 7 * 86400 };
+const NAMES = Object.keys(LENGTH);
 let code = localStorage.getItem('pairing-code') || '';
 let data = null;
 let receivedAt = 0;
@@ -129,30 +136,39 @@ function showLimit(name, passed) {
   box.className = now >= 95 ? 'alarm' : now >= 80 ? 'warn' : '';
   $('.number b', box).textContent = now ?? '--';
   $('.bar div', box).style.width = `${Math.min(100, now ?? 0)}%`;
+  const even = 100 * (1 - left / LENGTH[name]); // Percent if the limit were used evenly.
+  $('.bar i', box).hidden = !left;
+  $('.bar i', box).style.left = `${Math.max(0, even)}%`;
   $('.reset', box).textContent = now === null ? 'No data yet' : left ? `Resets in ${duration(left)}` : 'Has reset';
   const notes = [];
   if (now >= 100) notes.push('Limit reached.');
   else if (now >= 95) notes.push('Above 95%.');
   else if (now >= 80) notes.push('Above 80%.');
-  if (left) notes.push(`Reset: ${clock(left)}.`);
-  if (left && projected !== null) notes.push(`About ${projected}% by then if you go on at this window's average pace.`);
+  if (left && projected !== null) {
+    notes.push(projected > 100 ? `At this pace the limit is reached before ${clock(left)}.` : `At this pace about ${projected}% by ${clock(left)}.`);
+  } else if (left) notes.push(`Resets at ${clock(left)}.`);
   $('.note', box).textContent = notes.join(' ');
-  $('path', box).setAttribute('d', trend.map((p, i) => (p < 0 ? '' : `M${i} 100V${99 - Math.min(99, p)}h1.02V100z`)).join(''));
+  const top = (p) => 100 - Math.min(100, p);
+  $('.area', box).setAttribute('d', trend.map((p, i) => (p < 0 ? '' : `M${i} 100V${top(p)}h1V100z`)).join(''));
+  $('.edge', box).setAttribute('d', trend.map((p, i) => (p < 0 ? '' : `${trend[i - 1] >= 0 ? 'L' : 'M'}${i} ${top(p)}h1`)).join(''));
 }
 
 function show() {
   $('#pairing').hidden = problem !== 'code';
   const waiting = !data || NAMES.every((name) => data[name].pct === null);
   $('#limits').hidden = problem === 'code' || waiting;
+  $('#legend').hidden = $('#limits').hidden;
   const state = $('#state');
   state.className = problem ? 'problem' : '';
   state.hidden = problem === 'code';
   const passed = (Date.now() - receivedAt) / 1000;
   if (!waiting) NAMES.forEach((name) => showLimit(name, passed));
+  document.title = waiting || problem ? 'Claude usage' : `${NAMES.map((name) => $(`#${name} b`).textContent).join('% / ')}% Claude usage`;
   if (problem) state.textContent = 'The server does not answer. Start it with: python usage_display.py start';
   else if (waiting) state.textContent = 'Waiting for numbers. They arrive with the next answer in Claude Code.';
   else {
     const age = data.age + passed;
+    state.className = age > 600 ? 'old' : '';
     state.textContent = age < 60 ? 'Updated just now' : `Last update from Claude Code ${duration(age)} ago`;
   }
 }

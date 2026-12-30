@@ -42,6 +42,7 @@ work, and warns you before you run into a limit. If you do not want to build any
 - The course of the last 5 hours and the last 7 days.
 - A bright title from 80%. At 95% the screen flashes for ten seconds and stays on that page.
 - After 30 minutes without news from Claude Code, only a small dark line that wanders around to spare the OLED. It dims from 22:00 to 7:00.
+- In the browser also a mark on each bar: where you would be if you used the limit evenly.
 - How old the numbers are, or that the computer does not answer.
 
 The page in the browser:

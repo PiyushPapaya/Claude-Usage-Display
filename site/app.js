@@ -20,7 +20,7 @@ function paint(canvas, simulator) {
 // ---------------------------------------------------------------- the simulated display
 
 const screen = $('screen');
-const simulator = new Simulator();
+let simulator = new Simulator();
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let clock = 0; // Time on the device in ms. It stands still while paused.
 let last = performance.now();
@@ -67,7 +67,23 @@ function setPaused(value) {
   $('pause').setAttribute('aria-pressed', paused);
 }
 
-document.querySelector('.controls').addEventListener('input', update);
+// Someone who moves a slider wants to see its page, not wait for it. A restarted device begins with the session.
+function turnTo(page) {
+  simulator = new Simulator();
+  clock = 0;
+  update();
+  const end = page * 8000 + 1000;
+  while (clock < end) {
+    simulator.draw(clock);
+    clock += 250;
+  }
+  redraw();
+}
+
+document.querySelector('.controls').addEventListener('input', ({ target }) => {
+  if (target.type === 'range' && document.querySelector('[name=situation]:checked').value === 'live') turnTo(target.id === 'week' ? 1 : 0);
+  else update();
+});
 document.querySelector('.controls').addEventListener('submit', (event) => event.preventDefault());
 $('pause').addEventListener('click', () => setPaused(!paused));
 $('next').addEventListener('click', () => {
