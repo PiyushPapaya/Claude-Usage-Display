@@ -237,6 +237,10 @@ class WindowsShell(unittest.TestCase):
 
 
 class StartStop(Sandbox):
+    def test_start_does_not_wait_for_a_name_lookup(self):
+        with mock.patch("socket.getfqdn", side_effect=AssertionError("looked up a name")):
+            ud.Server(("0.0.0.0", 0), "abcd2345").server_close()
+
     def test_stop_ends_only_the_server(self):
         other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)  # claude"])
         self.addCleanup(other.wait)

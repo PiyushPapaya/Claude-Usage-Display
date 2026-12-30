@@ -23,6 +23,7 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 
 VERSION = "2.0.0"
 API = 2  # Version of the JSON that the display reads.
@@ -299,6 +300,11 @@ class Server(ThreadingHTTPServer):
         super().__init__(address, Handler)
         self.code, self.stop_key = code, stop_key
         self.failures = {}  # address: times of wrong pairing codes
+
+    def server_bind(self):
+        # HTTPServer looks up the name of the computer here, which can take longer than half a minute on macOS.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
     def code_ok(self, client, given):
         """True, False, or None after too many wrong codes from one address."""
